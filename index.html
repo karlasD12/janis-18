@@ -1,0 +1,1213 @@
+<!doctype html>
+<html lang="lv" style="background:#18080d">
+<head>
+  <style>html,body{background:#18080d}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#18080d">
+  <meta name="color-scheme" content="dark">
+  <title>18 — Lauvas uguns</title>
+  <style>
+    :root {
+      --night: #18080d;
+      --wine: #24080e;
+      --wine-light: #4c1014;
+      --gold: #f5c768;
+      --gold-light: #fff0b0;
+      --ember: #ff6a20;
+      --red: #b72618;
+      --ivory: #fff7df;
+      --muted: #c8ad81;
+      --line: rgb(245 199 104 / 24%);
+      --ease: cubic-bezier(.2, .75, .2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; background: #18080d; }
+    body {
+      overflow: hidden;
+      color: var(--ivory);
+      font-family: Georgia, "Times New Roman", serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 100vw;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 50% 80%, rgb(135 31 17 / 26%), transparent 38%),
+        radial-gradient(circle at 50% 32%, #351016 0, #19080d 36%, var(--night) 78%);
+    }
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      z-index: -2;
+      background:
+        conic-gradient(from 210deg at 50% 70%, transparent, rgb(255 97 24 / 7%), transparent 24%),
+        radial-gradient(ellipse, rgb(246 185 80 / 7%), transparent 58%);
+      filter: blur(28px);
+      animation: background-breathe 7s ease-in-out infinite alternate;
+    }
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 48%, rgb(2 0 1 / 58%) 100%);
+    }
+    .stage.is-running { cursor: default; }
+    .stage.is-burning { background-color: #190609; }
+
+    @keyframes background-breathe {
+      to { transform: scale(1.08) rotate(2deg); opacity: .72; }
+    }
+
+    #fx {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .grain {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      pointer-events: none;
+      opacity: .11;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
+    }
+    .light-beam {
+      position: absolute;
+      z-index: 1;
+      top: -30%;
+      left: 50%;
+      width: min(55vw, 560px);
+      height: 130%;
+      opacity: .14;
+      transform: translateX(-50%);
+      clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+      background: linear-gradient(to bottom, rgb(255 224 151 / 33%), transparent 72%);
+      filter: blur(15px);
+      pointer-events: none;
+    }
+
+    .topbar {
+      position: absolute;
+      z-index: 20;
+      top: max(16px, env(safe-area-inset-top));
+      left: max(18px, env(safe-area-inset-left));
+      right: max(18px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .seal {
+      color: var(--muted);
+      font: .76rem/1.25 system-ui, sans-serif;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+    .sound-button {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: rgb(9 5 7 / 64%);
+      color: var(--gold-light);
+      cursor: pointer;
+      pointer-events: auto;
+      backdrop-filter: blur(10px);
+      transition: border-color .25s, background .25s, transform .25s;
+    }
+    .sound-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+    .sound-button .waves { opacity: .32; }
+    .sound-button[aria-pressed="true"] .waves { opacity: 1; }
+    .sound-button:hover { border-color: var(--gold); background: rgb(61 17 16 / 75%); transform: translateY(-2px); }
+    .sound-button:focus-visible, .primary-button:focus-visible, .replay-button:focus-visible {
+      outline: 3px solid rgb(245 199 104 / 44%);
+      outline-offset: 4px;
+    }
+
+    .intro, .experience {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: max(76px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(34px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+    }
+    .intro {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      transition: opacity 1s ease, visibility 1s;
+    }
+    .intro.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .intro-inner { width: min(100%, 670px); }
+    .intro-kicker, .chapter-kicker {
+      margin: 0;
+      color: var(--gold);
+      font: 600 clamp(.76rem, 1.8vw, .88rem)/1.45 system-ui, sans-serif;
+      letter-spacing: .34em;
+      text-transform: uppercase;
+    }
+    .intro-number {
+      position: relative;
+      display: inline-block;
+      margin: 8px 0 0;
+      padding: .12em .18em .16em;
+      overflow: visible;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(6.2rem, 25vw, 12rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -.04em;
+      color: #f1c768;
+      text-shadow: 0 2px 0 #6f3817, 0 0 25px rgb(245 169 55 / 28%);
+    }
+    .intro-number::after {
+      content: "";
+      position: absolute;
+      inset: 8% -18% -8%;
+      z-index: -1;
+      border: 1px solid rgb(245 199 104 / 15%);
+      border-radius: 50%;
+      transform: rotate(-8deg);
+    }
+    .intro-title {
+      margin: 18px 0 8px;
+      font-size: clamp(1.45rem, 4vw, 2.25rem);
+      font-weight: 400;
+      letter-spacing: .03em;
+    }
+    .intro-note {
+      margin: 0 auto 30px;
+      color: var(--muted);
+      font-size: clamp(.95rem, 2.4vw, 1.1rem);
+      font-style: italic;
+      line-height: 1.6;
+    }
+    .primary-button, .replay-button {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #f8d37d;
+      border-radius: 2px;
+      background: linear-gradient(135deg, #ffe9a5, #d99937 52%, #a96120);
+      box-shadow: 0 12px 38px rgb(0 0 0 / 35%), 0 0 28px rgb(255 105 31 / 20%), inset 0 1px rgb(255 255 255 / 65%);
+      color: #250d07;
+      cursor: pointer;
+      font: 700 .9rem/1 system-ui, sans-serif;
+      letter-spacing: .035em;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .primary-button { min-height: 52px; padding: 0 25px; }
+    .primary-button::after, .replay-button::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / 52%), transparent 75%);
+      transform: translateX(-130%);
+      animation: sheen 3.8s ease-in-out infinite;
+    }
+    .primary-button:hover, .replay-button:hover { transform: translateY(-2px) scale(1.015); box-shadow: 0 16px 45px rgb(0 0 0 / 40%), 0 0 38px rgb(255 105 31 / 32%); }
+    @keyframes sheen { 45%, 100% { transform: translateX(130%); } }
+
+    .experience {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .experience.is-active { display: flex; }
+    .scene {
+      position: absolute;
+      inset: max(70px, env(safe-area-inset-top)) 18px max(42px, env(safe-area-inset-bottom));
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(16px) scale(.97);
+      transition: opacity .8s var(--ease), transform .8s var(--ease), visibility .8s;
+      min-width: 0;
+    }
+    .scene.is-visible { opacity: 1; visibility: visible; transform: none; }
+
+    /* 18 stars form a ceremonial lion constellation. */
+    .constellation-wrap { width: min(86vw, 570px); }
+    .constellation {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 0 12px rgb(245 184 73 / 16%));
+    }
+    .constellation .orbit { fill: none; stroke: rgb(245 199 104 / 13%); stroke-width: 1; stroke-dasharray: 2 8; }
+    .constellation .link {
+      fill: none;
+      stroke: url(#lineGold);
+      stroke-width: 1.35;
+      stroke-linecap: round;
+      stroke-dasharray: 620;
+      stroke-dashoffset: 620;
+      opacity: .74;
+      transition: stroke-dashoffset 1.5s var(--ease);
+    }
+    .constellation.is-linked .link { stroke-dashoffset: 0; }
+    .star-node {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(.1);
+    }
+    .star-node.is-lit { animation: star-awaken .72s var(--ease) forwards; }
+    .star-node .halo { fill: rgb(255 177 55 / 18%); }
+    .star-node .core { fill: var(--gold-light); filter: url(#starGlow); }
+    @keyframes star-awaken {
+      0% { opacity: 0; transform: scale(.1); }
+      55% { opacity: 1; transform: scale(1.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .lion-crest {
+      position: absolute;
+      width: min(66vw, 400px);
+      opacity: 0;
+      transform: scale(.86);
+      filter: drop-shadow(0 0 26px rgb(246 178 58 / 28%));
+      transition: opacity .55s ease, transform 1.1s var(--ease);
+    }
+    .lion-crest.eyes-awake { opacity: 1; }
+    .lion-crest.mane-revealed {
+      opacity: .97;
+      transform: scale(1);
+      animation: lion-fire-breath 3.8s 1.25s ease-in-out infinite alternate;
+    }
+    .lion-mane-outer, .lion-mane-inner, .lion-mane-light,
+    .lion-ears, .lion-face, .lion-muzzle, .lion-nose,
+    .lion-whiskers, .lion-chin, .lion-eyes {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .lion-eyes { transition: opacity .5s, filter .7s; }
+    .lion-crest.eyes-awake .lion-eyes {
+      opacity: 1;
+      filter: drop-shadow(0 0 9px #ffd56a) drop-shadow(0 0 22px #ff741d);
+      animation: lion-eye-kindling 1.1s ease-out both;
+    }
+    .lion-ears, .lion-face, .lion-muzzle, .lion-nose, .lion-whiskers, .lion-chin {
+      transition: opacity .7s ease, transform .85s var(--ease);
+      transform: scale(.92);
+    }
+    .lion-crest.face-drawn .lion-ears,
+    .lion-crest.face-drawn .lion-face,
+    .lion-crest.face-drawn .lion-muzzle,
+    .lion-crest.face-drawn .lion-nose,
+    .lion-crest.face-drawn .lion-whiskers,
+    .lion-crest.face-drawn .lion-chin { opacity: 1; transform: scale(1); }
+    .lion-mane-outer, .lion-mane-inner, .lion-mane-light { transform: scale(.74); }
+    .lion-crest.mane-revealed .lion-mane-outer { animation: mane-gold-wave 1.15s var(--ease) forwards; }
+    .lion-crest.mane-revealed .lion-mane-inner { animation: mane-gold-wave 1.05s .13s var(--ease) forwards; }
+    .lion-crest.mane-revealed .lion-mane-light { animation: mane-gold-wave .9s .28s var(--ease) forwards; }
+    @keyframes lion-eye-kindling {
+      0% { opacity: 0; transform: scale(.55); }
+      45% { opacity: 1; transform: scale(1.18); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes mane-gold-wave {
+      0% { opacity: 0; transform: scale(.74); filter: brightness(.65); }
+      58% { opacity: 1; transform: scale(1.035); filter: brightness(1.65) drop-shadow(0 0 18px #ff9d2e); }
+      100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+    }
+    @keyframes lion-fire-breath {
+      from { filter: drop-shadow(0 0 20px rgb(246 178 58 / 24%)); transform: scale(1); }
+      to { filter: drop-shadow(0 0 36px rgb(255 118 26 / 42%)); transform: scale(1.018); }
+    }
+
+    .age-copy {
+      position: absolute;
+      z-index: 2;
+      bottom: clamp(0px, 4vh, 38px);
+      width: min(100%, 720px);
+    }
+    .age-line {
+      margin: .18em 0;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity .7s, transform .7s var(--ease);
+    }
+    .age-line.is-shown { opacity: 1; transform: none; }
+    .age-line:first-child { font-size: clamp(2.35rem, 8vw, 5.3rem); line-height: 1; }
+    .age-line:not(:first-child) {
+      color: var(--gold);
+      font: 600 clamp(.82rem, 2.5vw, 1.06rem)/1.5 system-ui, sans-serif;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+    }
+
+    .debt-panel { width: min(100%, 760px); min-width: 0; }
+    .debt-legend {
+      margin: 0 0 13px;
+      color: var(--muted);
+      font: 600 clamp(.76rem, 2vw, .86rem)/1.5 system-ui, sans-serif;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+    }
+    .debt-stone {
+      position: relative;
+      width: min(88vw, 650px);
+      margin: auto;
+      padding: clamp(24px, 5vw, 42px) 20px;
+      border: 1px solid rgb(245 199 104 / 24%);
+      background:
+        linear-gradient(115deg, rgb(255 255 255 / 4%), transparent 25%, rgb(0 0 0 / 17%)),
+        linear-gradient(#211719, #100b0c);
+      box-shadow: 0 24px 70px rgb(0 0 0 / 48%), inset 0 0 45px rgb(255 255 255 / 2%);
+      clip-path: polygon(2% 7%, 97% 2%, 100% 90%, 95% 98%, 4% 95%, 0 16%);
+    }
+    .debt-stone::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgb(245 199 104 / 10%);
+      clip-path: inherit;
+      pointer-events: none;
+    }
+    .debt-title {
+      margin: 0 0 5px;
+      color: #d4c6a4;
+      font: 600 clamp(.76rem, 2.1vw, .9rem)/1.4 system-ui, sans-serif;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      text-shadow: 1px 2px #000;
+    }
+    .debt-amount-stage {
+      position: relative;
+      min-height: clamp(92px, 18vw, 150px);
+    }
+    .amount {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      margin: 0;
+      color: transparent;
+      background: linear-gradient(#fff3bf 5%, #c6a357 40%, #61523d 75%, #d8b767);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(2px 4px 1px #000) drop-shadow(0 0 17px rgb(255 108 26 / 20%));
+      transition: opacity .65s, transform .65s var(--ease), filter .65s;
+    }
+    #amountValue {
+      font-family: Arial, "Segoe UI", system-ui, sans-serif;
+      font-size: clamp(4.4rem, 18vw, 9.6rem);
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -.04em;
+    }
+    .currency, .money-euro {
+      margin-left: .13em;
+      font-family: Arial, "Segoe UI Symbol", system-ui, sans-serif;
+      font-weight: 800;
+      font-style: normal;
+      letter-spacing: 0;
+    }
+    .currency { font-size: clamp(2.1rem, 6vw, 4rem); line-height: 1; }
+    .split-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .45s;
+    }
+    .split-value {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      color: var(--gold-light);
+      font-family: Arial, "Segoe UI", system-ui, sans-serif;
+      font-size: clamp(2.9rem, 11vw, 6.6rem);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      filter: drop-shadow(2px 4px 1px #000) drop-shadow(0 0 14px rgb(255 170 54 / 20%));
+      transform: translate(-50%, -50%) scale(.65);
+      transition: transform .9s var(--ease), opacity .8s, filter .8s, color .8s;
+    }
+    .split-value .money-euro { font-size: .42em; }
+    .debt-stone.is-splitting .amount { opacity: 0; transform: scale(1.18); filter: blur(5px); }
+    .debt-stone.is-splitting .split-layer { opacity: 1; }
+    .debt-stone.is-splitting .kept-value { transform: translate(calc(-50% - clamp(82px, 16vw, 128px)), -50%) scale(1); }
+    .debt-stone.is-splitting .burning-piece { transform: translate(calc(-50% + clamp(82px, 16vw, 128px)), -50%) scale(1); }
+    .burning-piece { color: #ffc16b; }
+    .value-flames {
+      position: absolute;
+      inset: -25% -12% -6%;
+      opacity: 0;
+      transition: opacity .35s;
+      pointer-events: none;
+    }
+    .value-flames i {
+      position: absolute;
+      bottom: 4%;
+      width: 23%;
+      height: 82%;
+      border-radius: 50% 50% 42% 42%;
+      background: radial-gradient(ellipse at 50% 82%, #fff4a8 0 7%, #ff9a2b 27%, #e53511 54%, transparent 72%);
+      filter: blur(.5px) drop-shadow(0 0 9px #f44817);
+      transform-origin: 50% 100%;
+      animation: value-flame .25s ease-in-out infinite alternate;
+    }
+    .value-flames i:nth-child(1) { left: 0; height: 60%; animation-delay: -.13s; }
+    .value-flames i:nth-child(2) { left: 20%; height: 92%; animation-delay: -.04s; }
+    .value-flames i:nth-child(3) { left: 40%; height: 72%; animation-delay: -.19s; }
+    .value-flames i:nth-child(4) { left: 60%; height: 100%; animation-delay: -.08s; }
+    .value-flames i:nth-child(5) { left: 80%; height: 64%; animation-delay: -.16s; }
+    @keyframes value-flame { to { transform: scaleX(.78) scaleY(1.18) skewX(5deg); opacity: .78; } }
+    .debt-stone.is-burning-value .value-flames { opacity: .92; }
+    .debt-stone.is-burning-value .burning-piece {
+      animation: burn-fifty 3.2s ease-in forwards;
+    }
+    .burning-piece::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 15%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      opacity: 0;
+      background: #7a6250;
+      box-shadow: -35px 8px #9b6f4e, -22px -6px #5f5047, -7px 10px #be7845, 15px 4px #65514a, 30px -8px #a4603d, 43px 7px #534741;
+    }
+    .debt-stone.is-burning-value .burning-piece::after { animation: ash-fall 2.8s .45s ease-out forwards; }
+    @keyframes burn-fifty {
+      0%, 18% { color: #ffe19a; filter: drop-shadow(0 0 18px #ff7a20); }
+      58% { color: #9a4a2e; filter: blur(.4px) drop-shadow(0 0 9px #ef3c12); }
+      100% { color: #322729; opacity: 0; filter: blur(5px); transform: translate(calc(-50% + clamp(82px, 16vw, 128px)), 45%) scale(.55); }
+    }
+    @keyframes ash-fall {
+      0% { opacity: 0; transform: translate(-50%, -20px) scale(.6); }
+      25% { opacity: .95; }
+      100% { opacity: 0; transform: translate(-50%, 80px) scale(1.8) rotate(18deg); }
+    }
+    .debt-stone.is-settled .kept-value { transform: translate(-50%, -50%) scale(1.12); filter: drop-shadow(0 0 20px rgb(245 199 104 / 38%)); }
+    .equation {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      column-gap: clamp(.42em, 1.4vw, .75em);
+      row-gap: .28em;
+      margin: clamp(19px, 4vh, 30px) 0 0;
+      font: 500 clamp(1rem, 3.3vw, 1.55rem)/1.4 system-ui, sans-serif;
+      letter-spacing: .015em;
+    }
+    .equation span { display: inline-block; }
+    .equation .burned { color: #ff9651; font-weight: 800; }
+    .equation .gift-word { color: var(--gold); font-size: .8em; letter-spacing: .13em; }
+    .discount-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 17px;
+      padding: 8px 14px;
+      border: 1px solid rgb(255 105 31 / 35%);
+      color: #ffbc72;
+      background: rgb(74 17 11 / 36%);
+      font: 600 clamp(.76rem, 2.1vw, .86rem)/1.45 system-ui, sans-serif;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(9px);
+      transition: opacity .6s, transform .6s;
+    }
+    .discount-note.is-shown { opacity: 1; transform: none; }
+    .discount-note::before, .discount-note::after { content: "✦"; color: var(--gold); }
+
+    .gift-scene { align-content: center; }
+    .gift-stage {
+      position: relative;
+      display: flex;
+      min-height: clamp(360px, 55vh, 470px);
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .gift-prize {
+      position: relative;
+      z-index: 6;
+      margin: 0 0 18px;
+      color: transparent;
+      background: linear-gradient(180deg, #fff8cb, #f6c75f 48%, #a8661c);
+      -webkit-background-clip: text;
+      background-clip: text;
+      font: 800 clamp(2.15rem, 8vw, 4.6rem)/.95 Georgia, serif;
+      letter-spacing: -.03em;
+      white-space: nowrap;
+      opacity: 0;
+      filter: drop-shadow(0 0 22px rgb(255 190 68 / 70%));
+      transform: translateY(190px) scale(.45);
+      transition: opacity .55s, transform 1.05s cubic-bezier(.1, .85, .18, 1.18), filter .7s;
+    }
+    .gift-prize small {
+      display: block;
+      margin-top: 12px;
+      color: var(--gold);
+      font: 700 clamp(.78rem, 2.4vw, 1rem)/1.2 system-ui, sans-serif;
+      letter-spacing: .3em;
+    }
+    .gift-prize.is-revealed { opacity: 1; transform: translateY(-8px) scale(1); filter: drop-shadow(0 0 30px rgb(255 190 68 / 88%)); }
+    .gift-box {
+      position: relative;
+      width: clamp(162px, 34vw, 245px);
+      height: clamp(146px, 32vw, 217px);
+      opacity: 0;
+      transform: translateY(70px) scale(.5);
+      transition: opacity 1s, transform 1.2s cubic-bezier(.12, .8, .25, 1.2);
+      filter: drop-shadow(0 22px 23px rgb(0 0 0 / 46%)) drop-shadow(0 0 24px rgb(255 105 31 / 28%));
+    }
+    .gift-box.is-risen { opacity: 1; transform: none; }
+    .gift-base {
+      position: absolute;
+      left: 8%; right: 8%; bottom: 0; height: 70%;
+      border: 1px solid #f1c96e;
+      background: linear-gradient(135deg, #9e241c, #571016 55%, #28090d);
+      box-shadow: inset 0 0 22px rgb(0 0 0 / 34%);
+    }
+    .gift-lid {
+      position: absolute;
+      z-index: 2;
+      top: 22%; left: 0; right: 0; height: 22%;
+      border: 1px solid #ffdf89;
+      background: linear-gradient(#c63c25, #7e1718);
+      box-shadow: 0 7px 10px rgb(0 0 0 / 25%);
+      transform-origin: 8% 100%;
+      transition: transform .85s cubic-bezier(.16, .8, .24, 1.08), filter .6s;
+    }
+    .gift-box.is-open .gift-lid { transform: translate(-7%, -68%) rotate(-17deg); filter: drop-shadow(0 15px 8px rgb(0 0 0 / 30%)); }
+    .ribbon-v { position: absolute; z-index: 3; top: 22%; bottom: 0; left: 43%; width: 14%; background: linear-gradient(90deg, #b57a21, #ffe18a 48%, #a56618); }
+    .bow { position: absolute; z-index: 4; top: -72%; left: 50%; width: 44%; height: 120%; transform: translateX(-50%); }
+    .bow::before, .bow::after { content: ""; position: absolute; top: 8%; width: 54%; height: 68%; border: 4px solid #e2ad44; background: #651217; }
+    .bow::before { right: 47%; border-radius: 70% 25% 55% 30%; transform: rotate(16deg); }
+    .bow::after { left: 47%; border-radius: 25% 70% 30% 55%; transform: rotate(-16deg); }
+    .gift-glow { position: absolute; z-index: -1; inset: -55%; border-radius: 50%; background: radial-gradient(circle, rgb(255 196 86 / 25%), transparent 62%); animation: gift-pulse 2s ease-in-out infinite; }
+    @keyframes gift-pulse { 50% { transform: scale(1.12); opacity: .56; } }
+    .from-ashes { margin: 26px 0 0; color: var(--muted); font-size: clamp(.8rem, 2.2vw, .92rem); letter-spacing: .25em; text-transform: uppercase; opacity: 0; transition: opacity .8s .45s; }
+    .gift-box.is-risen + .from-ashes { opacity: 1; }
+
+    .final-scene { isolation: isolate; }
+    .final-lion-emblem {
+      position: absolute;
+      z-index: -1;
+      width: min(76vw, 650px);
+      color: var(--gold);
+      opacity: .075;
+      filter: blur(.2px) drop-shadow(0 0 35px rgb(245 199 104 / 45%));
+      animation: final-lion-breathe 5s ease-in-out infinite alternate;
+    }
+    .final-lion-emblem .lion-mane-outer,
+    .final-lion-emblem .lion-mane-inner,
+    .final-lion-emblem .lion-mane-light,
+    .final-lion-emblem .lion-ears,
+    .final-lion-emblem .lion-face,
+    .final-lion-emblem .lion-muzzle,
+    .final-lion-emblem .lion-nose,
+    .final-lion-emblem .lion-whiskers,
+    .final-lion-emblem .lion-chin,
+    .final-lion-emblem .lion-eyes { opacity: 1; transform: scale(1); }
+    @keyframes final-lion-breathe { to { opacity: .13; transform: scale(1.035); } }
+    .final-card { position: relative; z-index: 1; width: min(100%, 850px); min-width: 0; }
+    .final-mark { width: 62px; height: 1px; margin: 0 auto 24px; background: var(--gold); box-shadow: 0 0 12px var(--gold); }
+    .final-title {
+      margin: 0;
+      font-size: clamp(1.75rem, 5vw, 3.25rem);
+      font-weight: 400;
+      line-height: 1.16;
+      text-wrap: balance;
+    }
+    .final-summary {
+      margin: 22px auto 0;
+      color: var(--ivory);
+      font: 500 clamp(1rem, 2.6vw, 1.26rem)/1.55 system-ui, sans-serif;
+      text-wrap: balance;
+    }
+    .friend-name {
+      display: inline-block;
+      color: var(--gold-light);
+      font-size: 1.28em;
+      font-weight: 700;
+      line-height: .95;
+      overflow-wrap: anywhere;
+      text-shadow: 0 0 22px rgb(245 199 104 / 38%);
+    }
+    .replay-button { margin-top: 28px; min-height: 48px; padding: 0 21px; font-size: .9rem; }
+
+    .progress {
+      position: absolute;
+      z-index: 15;
+      bottom: max(17px, env(safe-area-inset-bottom));
+      left: 50%;
+      width: min(270px, 58vw);
+      height: 1px;
+      overflow: hidden;
+      transform: translateX(-50%);
+      background: rgb(255 255 255 / 12%);
+      opacity: 0;
+      transition: opacity .5s;
+    }
+    .progress.is-active { opacity: 1; }
+    .progress-bar { display: block; width: 0; height: 100%; background: var(--gold); box-shadow: 0 0 9px var(--gold); }
+    .progress-bar.is-moving { animation: progress 18s linear forwards; }
+    @keyframes progress { to { width: 100%; } }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 600px) {
+      .seal { max-width: 170px; line-height: 1.45; }
+      .light-beam { width: 95vw; }
+      .scene { inset-inline: 14px; }
+      .constellation-wrap { width: min(94vw, 490px); transform: translateY(-3vh); }
+      .lion-crest { width: min(78vw, 330px); transform-origin: center; }
+      .age-copy { bottom: 1vh; }
+      .age-line:not(:first-child) { letter-spacing: .2em; }
+      .debt-stone { width: min(94vw, 650px); padding-inline: 12px; }
+      .equation { column-gap: .42em; }
+      .gift-stage { min-height: min(54vh, 430px); }
+      .gift-prize { margin-bottom: 12px; }
+      .final-lion-emblem { width: min(94vw, 520px); }
+      .final-card { padding-inline: 2px; }
+      .final-summary { margin-top: 18px; }
+      .replay-button { margin-top: 22px; }
+    }
+    @media (max-height: 640px) {
+      .intro-number { font-size: clamp(4.8rem, 22vh, 7.2rem); }
+      .intro-title { margin-top: 11px; }
+      .intro-note { margin-bottom: 20px; }
+      .constellation-wrap { width: min(68vh, 470px); }
+      .lion-crest { width: min(42vh, 260px); }
+      .age-copy { bottom: -8px; }
+      .debt-stone { padding-block: 18px; }
+      #amountValue { font-size: min(18vw, 7rem); }
+      .equation { margin-top: 14px; }
+      .discount-note { margin-top: 10px; }
+      .gift-box { width: 156px; height: 140px; }
+      .gift-stage { min-height: 305px; }
+      .gift-prize { margin-bottom: 6px; }
+      .from-ashes { margin-top: 20px; }
+      .final-mark { margin-bottom: 15px; }
+      .final-title { font-size: clamp(1.35rem, 4.5vh, 2.25rem); }
+      .final-summary { margin-top: 12px; }
+      .replay-button { margin-top: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+      .light-beam, .grain { opacity: .06; }
+      .progress-bar.is-moving { animation-duration: 1.8s !important; }
+    }
+  </style>
+</head>
+<body style="background:#18080d">
+  <main class="stage" id="stage">
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="light-beam" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="seal">XVIII · Leo · Ignis</div>
+      <button class="sound-button" id="soundButton" type="button" aria-label="Ieslēgt skaņas efektus" aria-pressed="false" title="Skaņas efekti">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 10v4h4l4 3V7l-4 3H4Z"/>
+          <path class="waves" d="M15 9.2c1.4 1.5 1.4 4.1 0 5.6M18 6.7c3 2.9 3 7.7 0 10.6"/>
+        </svg>
+      </button>
+    </header>
+
+    <section class="intro" id="intro" aria-labelledby="introTitle">
+      <div class="intro-inner">
+        <p class="intro-kicker">Uguns rituāls · 18. gads</p>
+        <div class="intro-number" aria-hidden="true">18</div>
+        <h1 class="intro-title" id="introTitle">Šovakar dzimst leģenda.</h1>
+        <p class="intro-note">Astoņpadsmit dzirksteles. Viena Lauvas uguns.</p>
+        <button class="primary-button" id="startButton" type="button">Iededzināt apsveikumu 🔥</button>
+      </div>
+    </section>
+
+    <section class="experience" id="experience" aria-live="polite" aria-label="Dzimšanas dienas apsveikuma animācija">
+      <div class="scene constellation-scene" id="constellationScene">
+        <div class="constellation-wrap">
+          <svg class="constellation" id="constellation" viewBox="0 0 600 500" role="img" aria-label="Astoņpadsmit zelta dzirksteles veido Lauvas zvaigznāju">
+            <defs>
+              <linearGradient id="lineGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7d4b17"/><stop offset=".5" stop-color="#ffe390"/><stop offset="1" stop-color="#a9661e"/></linearGradient>
+              <filter id="starGlow" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <circle class="orbit" cx="300" cy="247" r="205"/>
+            <path class="link" d="M104 266 L151 177 L224 123 L303 139 L370 91 L422 143 L438 219 L403 294 L344 352 L258 381 L175 354 L104 266 M151 177 L189 236 L224 123 M189 236 L169 302 L175 354 M189 236 L261 230 L303 139 M261 230 L339 222 L403 294 M339 222 L370 91 M261 230 L259 307 L258 381 M259 307 L344 352 M438 219 L480 269 L403 294"/>
+            <g class="star-node"><circle class="halo" cx="104" cy="266" r="14"/><circle class="core" cx="104" cy="266" r="4"/></g>
+            <g class="star-node"><circle class="halo" cx="151" cy="177" r="18"/><circle class="core" cx="151" cy="177" r="5.5"/></g>
+            <g class="star-node"><circle class="halo" cx="224" cy="123" r="13"/><circle class="core" cx="224" cy="123" r="4"/></g>
+            <g class="star-node"><circle class="halo" cx="303" cy="139" r="15"/><circle class="core" cx="303" cy="139" r="4.5"/></g>
+            <g class="star-node"><circle class="halo" cx="370" cy="91" r="19"/><circle class="core" cx="370" cy="91" r="6"/></g>
+            <g class="star-node"><circle class="halo" cx="422" cy="143" r="13"/><circle class="core" cx="422" cy="143" r="4"/></g>
+            <g class="star-node"><circle class="halo" cx="438" cy="219" r="16"/><circle class="core" cx="438" cy="219" r="5"/></g>
+            <g class="star-node"><circle class="halo" cx="403" cy="294" r="13"/><circle class="core" cx="403" cy="294" r="4"/></g>
+            <g class="star-node"><circle class="halo" cx="344" cy="352" r="16"/><circle class="core" cx="344" cy="352" r="5"/></g>
+            <g class="star-node"><circle class="halo" cx="258" cy="381" r="13"/><circle class="core" cx="258" cy="381" r="4"/></g>
+            <g class="star-node"><circle class="halo" cx="175" cy="354" r="17"/><circle class="core" cx="175" cy="354" r="5"/></g>
+            <g class="star-node"><circle class="halo" cx="189" cy="236" r="12"/><circle class="core" cx="189" cy="236" r="3.5"/></g>
+            <g class="star-node"><circle class="halo" cx="169" cy="302" r="12"/><circle class="core" cx="169" cy="302" r="3.5"/></g>
+            <g class="star-node"><circle class="halo" cx="261" cy="230" r="18"/><circle class="core" cx="261" cy="230" r="5.5"/></g>
+            <g class="star-node"><circle class="halo" cx="339" cy="222" r="12"/><circle class="core" cx="339" cy="222" r="3.5"/></g>
+            <g class="star-node"><circle class="halo" cx="259" cy="307" r="14"/><circle class="core" cx="259" cy="307" r="4"/></g>
+            <g class="star-node"><circle class="halo" cx="480" cy="269" r="13"/><circle class="core" cx="480" cy="269" r="4"/></g>
+            <g class="star-node"><circle class="halo" cx="303" cy="291" r="12"/><circle class="core" cx="303" cy="291" r="3.5"/></g>
+          </svg>
+        </div>
+
+        <svg class="lion-crest" id="lionCrest" viewBox="0 0 400 430" role="img" aria-label="Majestātiska lauvas galvas emblēma ar kuplām krēpēm">
+          <defs>
+            <radialGradient id="lionManeOuter" cx="50%" cy="38%"><stop stop-color="#b96725"/><stop offset=".42" stop-color="#6e211a"/><stop offset=".78" stop-color="#3a0e13"/><stop offset="1" stop-color="#17070a"/></radialGradient>
+            <radialGradient id="lionManeInner" cx="50%" cy="35%"><stop stop-color="#9e3f20"/><stop offset=".58" stop-color="#4a1117"/><stop offset="1" stop-color="#21080c"/></radialGradient>
+            <linearGradient id="lionFaceGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5e1c19"/><stop offset=".48" stop-color="#260a0e"/><stop offset="1" stop-color="#120609"/></linearGradient>
+          </defs>
+          <g class="lion-mane-outer">
+            <path fill="url(#lionManeOuter)" stroke="#e7ae47" stroke-width="3.6" stroke-linejoin="round" d="M200 12C176 32 155 19 132 40L99 29 89 68 50 64 57 104 20 120 43 153 11 183 44 207 18 244 58 260 44 302 90 307 101 352 145 342 168 405 200 371 232 405 255 342 299 352 310 307 356 302 342 260 382 244 356 207 389 183 357 153 380 120 343 104 350 64 311 68 301 29 268 40C245 19 224 32 200 12Z"/>
+          </g>
+          <g class="lion-mane-inner">
+            <path fill="url(#lionManeInner)" stroke="#bc6b2a" stroke-width="3.2" d="M200 52C176 62 155 48 133 72 110 67 89 89 95 115 69 126 65 153 82 174 60 196 69 227 93 240 79 269 97 294 125 300 125 329 151 348 175 335L200 377 225 335C249 348 275 329 275 300 303 294 321 269 307 240 331 227 340 196 318 174 335 153 331 126 305 115 311 89 290 67 267 72 245 48 224 62 200 52Z"/>
+          </g>
+          <g class="lion-mane-light" fill="none" stroke="#efbd5a" stroke-width="3" stroke-linecap="round" opacity=".72">
+            <path d="M111 89Q72 148 99 202M289 89Q328 148 301 202M81 252Q112 319 166 349M319 252Q288 319 234 349M158 65Q127 104 130 139M242 65Q273 104 270 139"/>
+          </g>
+          <g class="lion-ears" stroke="#f0bf5d" stroke-width="4" stroke-linejoin="round">
+            <path fill="#4b1117" d="M153 153C137 111 108 87 79 102 50 117 56 159 87 174 109 184 136 169 153 153Z"/><path fill="#963525" d="M132 147C119 120 100 109 83 119 68 128 74 151 92 159 105 165 120 156 132 147Z"/>
+            <path fill="#4b1117" d="M247 153C263 111 292 87 321 102 350 117 344 159 313 174 291 184 264 169 247 153Z"/><path fill="#963525" d="M268 147C281 120 300 109 317 119 332 128 326 151 308 159 295 165 280 156 268 147Z"/>
+          </g>
+          <g class="lion-face">
+            <path fill="url(#lionFaceGold)" stroke="#efc15f" stroke-width="4.4" d="M128 143Q200 94 272 143C295 186 287 244 267 276 252 301 238 324 200 338 162 324 148 301 133 276 113 244 105 186 128 143Z"/>
+            <path fill="none" stroke="#c77832" stroke-width="3.4" stroke-linecap="round" d="M145 154Q168 137 191 158M255 154Q232 137 209 158M137 203Q146 220 161 231M263 203Q254 220 239 231M123 242Q142 226 162 225M277 242Q258 226 238 225"/>
+          </g>
+          <g class="lion-eyes" stroke="#ffe48a" stroke-width="3">
+            <path fill="#f7c94f" d="M127 183Q159 156 193 178 163 199 129 189Z"/><path fill="#f7c94f" d="M273 183Q241 156 207 178 237 199 271 189Z"/>
+            <path stroke="#1a0709" stroke-width="5.5" stroke-linecap="round" d="M162 171V190M238 171V190"/>
+          </g>
+          <g class="lion-muzzle" stroke="#e8b858" stroke-width="3.5">
+            <path fill="#5e1c1d" d="M202 238C176 216 126 220 108 255 119 292 162 309 202 278Z"/>
+            <path fill="#5e1c1d" d="M198 238C224 216 274 220 292 255 281 292 238 309 198 278Z"/>
+          </g>
+          <g class="lion-nose">
+            <path fill="#110609" stroke="#ffd16b" stroke-width="4.2" stroke-linejoin="round" d="M170 233Q200 220 230 233L200 261Z"/>
+            <path fill="none" stroke="#e5aa4d" stroke-width="3.6" stroke-linecap="round" d="M200 261V280M200 280Q180 300 156 287M200 280Q220 300 244 287"/>
+          </g>
+          <g class="lion-whiskers" fill="#e9b65a" stroke="#d99b3f" stroke-width="2.4" stroke-linecap="round">
+            <circle cx="139" cy="251" r="3.4"/><circle cx="158" cy="264" r="3.2"/><circle cx="130" cy="274" r="3"/>
+            <circle cx="261" cy="251" r="3.4"/><circle cx="242" cy="264" r="3.2"/><circle cx="270" cy="274" r="3"/>
+            <path fill="none" d="M151 280 69 290M157 292 79 320M249 280 331 290M243 292 321 320"/>
+          </g>
+          <g class="lion-chin" fill="none" stroke="#f0c362" stroke-width="4" stroke-linecap="round">
+            <path d="M141 290Q153 334 200 352 247 334 259 290M165 316Q200 338 235 316"/>
+          </g>
+        </svg>
+
+        <div class="age-copy">
+          <p class="age-line">18 gadi.</p>
+          <p class="age-line">Lauvas spēks.</p>
+          <p class="age-line">Uguns stihija.</p>
+        </div>
+      </div>
+
+      <div class="scene debt-scene" id="debtScene">
+        <div class="debt-panel">
+          <p class="debt-legend">Liktenis ir iegravēts · bet to var pārrakstīt</p>
+          <div class="debt-stone" id="debtStone">
+            <p class="debt-title">Parāds</p>
+            <div class="debt-amount-stage">
+              <p class="amount" aria-live="polite"><span id="amountValue">75</span><span class="currency">€</span></p>
+              <div class="split-layer" aria-hidden="true">
+                <div class="split-value kept-value">25<span class="money-euro">€</span></div>
+                <div class="split-value burning-piece">50<span class="money-euro">€</span><span class="value-flames"><i></i><i></i><i></i><i></i><i></i></span></div>
+              </div>
+            </div>
+          </div>
+          <p class="equation" aria-label="75 eiro mīnus 50 eiro dāvana ir 25 eiro">
+            <span>75 €</span><span>−</span><span class="burned">50 €</span><span class="gift-word">DĀVANA</span><span>=</span><span>25 €</span>
+          </p>
+          <div class="discount-note" id="discountNote">Tieši 50 € tiek sadedzināti</div>
+        </div>
+      </div>
+
+      <div class="scene gift-scene" id="giftScene">
+        <div class="gift-stage">
+          <p class="gift-prize" id="giftPrize">50 €<small>DĀVANA</small></p>
+          <div class="gift-box" id="giftBox" aria-label="No pelniem parādās dāvanu kaste" role="img">
+            <div class="gift-glow"></div><div class="gift-base"></div><div class="gift-lid"><div class="bow"></div></div><div class="ribbon-v"></div>
+          </div>
+          <p class="from-ashes">No pelniem · Tev</p>
+        </div>
+      </div>
+
+      <div class="scene final-scene" id="finalScene">
+        <svg class="final-lion-emblem" viewBox="0 0 400 430" aria-hidden="true">
+          <g class="lion-mane-outer"><path fill="url(#lionManeOuter)" stroke="#e7ae47" stroke-width="3.6" stroke-linejoin="round" d="M200 12C176 32 155 19 132 40L99 29 89 68 50 64 57 104 20 120 43 153 11 183 44 207 18 244 58 260 44 302 90 307 101 352 145 342 168 405 200 371 232 405 255 342 299 352 310 307 356 302 342 260 382 244 356 207 389 183 357 153 380 120 343 104 350 64 311 68 301 29 268 40C245 19 224 32 200 12Z"/></g>
+          <g class="lion-mane-inner"><path fill="url(#lionManeInner)" stroke="#bc6b2a" stroke-width="3.2" d="M200 52C176 62 155 48 133 72 110 67 89 89 95 115 69 126 65 153 82 174 60 196 69 227 93 240 79 269 97 294 125 300 125 329 151 348 175 335L200 377 225 335C249 348 275 329 275 300 303 294 321 269 307 240 331 227 340 196 318 174 335 153 331 126 305 115 311 89 290 67 267 72 245 48 224 62 200 52Z"/></g>
+          <g class="lion-mane-light" fill="none" stroke="#efbd5a" stroke-width="3" stroke-linecap="round"><path d="M111 89Q72 148 99 202M289 89Q328 148 301 202M81 252Q112 319 166 349M319 252Q288 319 234 349M158 65Q127 104 130 139M242 65Q273 104 270 139"/></g>
+          <g class="lion-ears" stroke="#f0bf5d" stroke-width="4" stroke-linejoin="round"><path fill="#4b1117" d="M153 153C137 111 108 87 79 102 50 117 56 159 87 174 109 184 136 169 153 153Z"/><path fill="#963525" d="M132 147C119 120 100 109 83 119 68 128 74 151 92 159 105 165 120 156 132 147Z"/><path fill="#4b1117" d="M247 153C263 111 292 87 321 102 350 117 344 159 313 174 291 184 264 169 247 153Z"/><path fill="#963525" d="M268 147C281 120 300 109 317 119 332 128 326 151 308 159 295 165 280 156 268 147Z"/></g>
+          <g class="lion-face"><path fill="url(#lionFaceGold)" stroke="#efc15f" stroke-width="4.4" d="M128 143Q200 94 272 143C295 186 287 244 267 276 252 301 238 324 200 338 162 324 148 301 133 276 113 244 105 186 128 143Z"/><path fill="none" stroke="#c77832" stroke-width="3.4" stroke-linecap="round" d="M145 154Q168 137 191 158M255 154Q232 137 209 158M137 203Q146 220 161 231M263 203Q254 220 239 231M123 242Q142 226 162 225M277 242Q258 226 238 225"/></g>
+          <g class="lion-eyes" stroke="#ffe48a" stroke-width="3"><path fill="#f7c94f" d="M127 183Q159 156 193 178 163 199 129 189Z"/><path fill="#f7c94f" d="M273 183Q241 156 207 178 237 199 271 189Z"/><path stroke="#1a0709" stroke-width="5.5" stroke-linecap="round" d="M162 171V190M238 171V190"/></g>
+          <g class="lion-muzzle" stroke="#e8b858" stroke-width="3.5"><path fill="#5e1c1d" d="M202 238C176 216 126 220 108 255 119 292 162 309 202 278Z"/><path fill="#5e1c1d" d="M198 238C224 216 274 220 292 255 281 292 238 309 198 278Z"/></g>
+          <g class="lion-nose"><path fill="#110609" stroke="#ffd16b" stroke-width="4.2" stroke-linejoin="round" d="M170 233Q200 220 230 233L200 261Z"/><path fill="none" stroke="#e5aa4d" stroke-width="3.6" stroke-linecap="round" d="M200 261V280M200 280Q180 300 156 287M200 280Q220 300 244 287"/></g>
+          <g class="lion-whiskers" fill="#e9b65a" stroke="#d99b3f" stroke-width="2.4" stroke-linecap="round"><circle cx="139" cy="251" r="3.4"/><circle cx="158" cy="264" r="3.2"/><circle cx="130" cy="274" r="3"/><circle cx="261" cy="251" r="3.4"/><circle cx="242" cy="264" r="3.2"/><circle cx="270" cy="274" r="3"/><path fill="none" d="M151 280 69 290M157 292 79 320M249 280 331 290M243 292 321 320"/></g>
+          <g class="lion-chin" fill="none" stroke="#f0c362" stroke-width="4" stroke-linecap="round"><path d="M141 290Q153 334 200 352 247 334 259 290M165 316Q200 338 235 316"/></g>
+        </svg>
+        <div class="final-card">
+          <div class="final-mark"></div>
+          <h2 class="final-title">Daudz laimes 18. dzimšanas dienā, <span class="friend-name" id="friendName">Jāni!</span> 🦁🔥</h2>
+          <p class="final-summary">No 75 € sadega 50 €. Tev paliek tikai 25 €.</p>
+          <button class="replay-button" id="replayButton" type="button">Sadedzināt vēlreiz</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="progress" id="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></div>
+    <p class="sr-only" id="status" aria-live="assertive"></p>
+  </main>
+
+  <script>
+    "use strict";
+
+    // === PERSONALIZĒŠANA ===
+    const FRIEND_NAME = 'Jānis';
+    const FRIEND_NAME_VOCATIVE = 'Jāni';
+
+    const $ = (selector) => document.querySelector(selector);
+    const stage = $('#stage');
+    const intro = $('#intro');
+    const experience = $('#experience');
+    const constellationScene = $('#constellationScene');
+    const constellation = $('#constellation');
+    const starNodes = [...document.querySelectorAll('.star-node')];
+    const lionCrest = $('#lionCrest');
+    const ageLines = [...document.querySelectorAll('.age-line')];
+    const debtScene = $('#debtScene');
+    const debtStone = $('#debtStone');
+    const amountValue = $('#amountValue');
+    const discountNote = $('#discountNote');
+    const giftScene = $('#giftScene');
+    const giftBox = $('#giftBox');
+    const giftPrize = $('#giftPrize');
+    const finalScene = $('#finalScene');
+    const startButton = $('#startButton');
+    const replayButton = $('#replayButton');
+    const soundButton = $('#soundButton');
+    const progress = $('#progress');
+    const progressBar = $('#progressBar');
+    const status = $('#status');
+    $('#friendName').textContent = `${FRIEND_NAME_VOCATIVE}!`;
+    document.title = `${FRIEND_NAME} — 18 · Lauvas uguns`;
+
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let runToken = 0;
+    let timers = [];
+    let soundEnabled = false;
+    let audioContext = null;
+
+    // Canvas glabā dūmus, liesmas, pelnus un fināla sprādzienu.
+    const canvas = $('#fx');
+    const ctx = canvas.getContext('2d', { alpha: true });
+    let viewWidth = 0;
+    let viewHeight = 0;
+    let dpr = 1;
+    let particles = [];
+    let effectMode = 'smoke';
+    let lastFrame = performance.now();
+    let spawnCarry = 0;
+
+    function resizeCanvas() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      viewWidth = innerWidth;
+      viewHeight = innerHeight;
+      canvas.width = Math.round(viewWidth * dpr);
+      canvas.height = Math.round(viewHeight * dpr);
+      canvas.style.width = `${viewWidth}px`;
+      canvas.style.height = `${viewHeight}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    addEventListener('resize', resizeCanvas, { passive: true });
+    resizeCanvas();
+
+    function random(min, max) { return min + Math.random() * (max - min); }
+
+    function addParticle(type, x = random(0, viewWidth), y = viewHeight + 20) {
+      const isFlame = type === 'flame';
+      const isExplosion = type === 'burst';
+      particles.push({
+        type, x, y,
+        vx: isExplosion ? random(-7, 7) : random(-.45, .45),
+        vy: isExplosion ? random(-8, -2) : isFlame ? random(-3.9, -1.6) : type === 'ash' ? random(-1.25, -.25) : random(-.48, -.12),
+        gravity: isExplosion ? .095 : type === 'ash' ? .012 : 0,
+        size: isExplosion ? random(1.2, 3.5) : isFlame ? random(18, 48) : type === 'ash' ? random(.8, 2.4) : random(35, 105),
+        life: 1,
+        decay: isExplosion ? random(.009, .022) : isFlame ? random(.025, .052) : type === 'ash' ? random(.004, .012) : random(.0018, .0045),
+        hue: random(28, 48),
+        wobble: random(0, Math.PI * 2),
+        spin: random(-.08, .08)
+      });
+    }
+
+    function spawnBurst(count = 150, x = viewWidth / 2, y = viewHeight / 2) {
+      if (reducedMotion) return;
+      for (let i = 0; i < count; i++) addParticle('burst', x, y);
+    }
+
+    function updateParticles(dt) {
+      const speed = Math.min(dt / 16.67, 2.2);
+      spawnCarry += dt;
+
+      if (!reducedMotion && effectMode === 'smoke' && spawnCarry > 115) {
+        spawnCarry = 0;
+        addParticle('smoke', random(viewWidth * .16, viewWidth * .84));
+      }
+      if (!reducedMotion && effectMode === 'fire' && spawnCarry > 28) {
+        spawnCarry = 0;
+        const fireWidth = Math.min(viewWidth * .76, 650);
+        const x = viewWidth / 2 + random(-fireWidth / 2, fireWidth / 2);
+        addParticle(Math.random() > .22 ? 'flame' : 'ash', x, viewHeight * random(.58, .76));
+      }
+      if (!reducedMotion && effectMode === 'ash' && spawnCarry > 70) {
+        spawnCarry = 0;
+        addParticle('ash', random(viewWidth * .2, viewWidth * .8), viewHeight * .72);
+      }
+
+      ctx.clearRect(0, 0, viewWidth, viewHeight);
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+
+      particles = particles.filter((p) => {
+        p.life -= p.decay * speed;
+        p.wobble += .035 * speed;
+        p.vy += p.gravity * speed;
+        p.x += (p.vx + Math.sin(p.wobble) * (p.type === 'smoke' ? .34 : .08)) * speed;
+        p.y += p.vy * speed;
+        if (p.life <= 0) return false;
+
+        ctx.globalAlpha = Math.max(0, p.life);
+        if (p.type === 'smoke') {
+          const radius = p.size * (1.25 - p.life * .25);
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+          g.addColorStop(0, 'rgba(115,76,65,.09)');
+          g.addColorStop(.55, 'rgba(62,42,42,.055)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(p.x, p.y, radius, 0, Math.PI * 2); ctx.fill();
+        } else if (p.type === 'flame') {
+          const r = p.size * (.3 + p.life * .7);
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+          g.addColorStop(0, `hsla(${p.hue + 15},100%,82%,.95)`);
+          g.addColorStop(.22, `hsla(${p.hue},100%,56%,.72)`);
+          g.addColorStop(1, 'rgba(160,20,4,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.ellipse(p.x, p.y, r * .42, r, p.spin, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = p.type === 'ash' ? `rgba(202,139,82,${p.life * .45})` : `hsla(${p.hue},100%,70%,${p.life})`;
+          ctx.shadowBlur = p.type === 'burst' ? 12 : 3;
+          ctx.shadowColor = '#ff9c36';
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        }
+        return p.y < viewHeight + 150 && p.x > -150 && p.x < viewWidth + 150;
+      });
+      ctx.restore();
+    }
+
+    function animate(now) {
+      const dt = now - lastFrame;
+      lastFrame = now;
+      updateParticles(dt);
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    // Drošs taimeris: vecas animācijas darbības pēc atkārtošanas vairs neizpildās.
+    function schedule(milliseconds, callback, token = runToken) {
+      const adjusted = reducedMotion ? milliseconds / 10 : milliseconds;
+      const id = setTimeout(() => { if (token === runToken) callback(); }, adjusted);
+      timers.push(id);
+    }
+
+    function clearTimeline() {
+      timers.forEach(clearTimeout);
+      timers = [];
+      runToken += 1;
+    }
+
+    function showOnly(scene) {
+      [constellationScene, debtScene, giftScene, finalScene].forEach((item) => item.classList.toggle('is-visible', item === scene));
+    }
+
+    function resetVisuals() {
+      particles = [];
+      effectMode = 'smoke';
+      stage.classList.remove('is-burning');
+      constellation.classList.remove('is-linked');
+      starNodes.forEach((node) => node.classList.remove('is-lit'));
+      lionCrest.classList.remove('eyes-awake', 'face-drawn', 'mane-revealed');
+      ageLines.forEach((line) => line.classList.remove('is-shown'));
+      discountNote.classList.remove('is-shown');
+      debtStone.classList.remove('is-splitting', 'is-burning-value', 'is-settled');
+      giftBox.classList.remove('is-risen', 'is-open');
+      giftPrize.classList.remove('is-revealed');
+      amountValue.textContent = '75';
+      [constellationScene, debtScene, giftScene, finalScene].forEach((scene) => scene.classList.remove('is-visible'));
+      progressBar.classList.remove('is-moving');
+      void progressBar.offsetWidth;
+    }
+
+    // Vienkārši sintezēti skaņas efekti — nekādi ārēji audio faili.
+    function ensureAudio() {
+      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === 'suspended') audioContext.resume();
+    }
+
+    function tone(frequency, duration, volume = .025, type = 'sine', delay = 0) {
+      if (!soundEnabled) return;
+      ensureAudio();
+      const start = audioContext.currentTime + delay;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(30, frequency * .62), start + duration);
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + .025);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.start(start); oscillator.stop(start + duration + .03);
+    }
+
+    function soundWhoosh() { tone(94, 1.05, .04, 'sawtooth'); tone(48, 1.25, .035, 'sine', .05); }
+    function soundSpark(index) { tone(700 + index * 31, .14, .012, 'sine'); }
+    function soundGift() { tone(220, .75, .03, 'triangle'); tone(330, .8, .025, 'triangle', .12); tone(495, 1.1, .025, 'sine', .25); }
+    function soundFinale() { [262, 330, 392, 523].forEach((note, index) => tone(note, 1.5, .021, 'triangle', index * .06)); }
+
+    soundButton.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundButton.setAttribute('aria-pressed', String(soundEnabled));
+      soundButton.setAttribute('aria-label', soundEnabled ? 'Izslēgt skaņas efektus' : 'Ieslēgt skaņas efektus');
+      if (soundEnabled) { ensureAudio(); tone(440, .18, .018); }
+    });
+
+    function animateCounter(token) {
+      const duration = reducedMotion ? 300 : 3900;
+      const startTime = performance.now();
+      function tick(now) {
+        if (token !== runToken) return;
+        const progressValue = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progressValue, 3);
+        amountValue.textContent = String(Math.round(75 - 50 * eased));
+        if (progressValue < 1) requestAnimationFrame(tick);
+        else amountValue.textContent = '25';
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function runCeremony() {
+      clearTimeline();
+      resetVisuals();
+      const token = runToken;
+      intro.classList.add('is-hidden');
+      experience.classList.add('is-active');
+      stage.classList.add('is-running');
+      progress.classList.add('is-active');
+      progressBar.classList.add('is-moving');
+      showOnly(constellationScene);
+      status.textContent = 'Astoņpadsmit zelta dzirksteles veido Lauvas zvaigznāju.';
+      soundWhoosh();
+
+      // 0.35–3.25 s: iedegas tieši 18 zelta dzirksteles.
+      starNodes.forEach((node, index) => {
+        schedule(350 + index * 165, () => { node.classList.add('is-lit'); soundSpark(index); }, token);
+      });
+      schedule(3300, () => constellation.classList.add('is-linked'), token);
+      schedule(3650, () => lionCrest.classList.add('eyes-awake'), token);
+      schedule(4050, () => lionCrest.classList.add('face-drawn'), token);
+      schedule(4550, () => lionCrest.classList.add('mane-revealed'), token);
+      schedule(4900, () => ageLines[0].classList.add('is-shown'), token);
+      schedule(5350, () => ageLines[1].classList.add('is-shown'), token);
+      schedule(5800, () => ageLines[2].classList.add('is-shown'), token);
+
+      // 6.8–12.6 s: parāds iegravējas un 50 € sadeg.
+      schedule(6800, () => {
+        showOnly(debtScene);
+        stage.classList.add('is-burning');
+        status.textContent = '75 eiro parāds. 50 eiro tiek sadedzināti kā dāvana.';
+      }, token);
+      schedule(7550, () => { effectMode = 'fire'; discountNote.classList.add('is-shown'); soundWhoosh(); }, token);
+      schedule(7900, () => {
+        debtStone.classList.add('is-splitting');
+        status.textContent = 'No 75 eiro atdalās 50 eiro dāvana.';
+      }, token);
+      schedule(8450, () => {
+        debtStone.classList.add('is-burning-value');
+        spawnBurst(viewWidth < 600 ? 28 : 45, viewWidth * .62, viewHeight * .47);
+      }, token);
+      schedule(11600, () => {
+        amountValue.textContent = '25';
+        debtStone.classList.add('is-settled');
+        effectMode = 'ash';
+        status.textContent = '50 eiro ir sadeguši pelnos. Paliek 25 eiro.';
+      }, token);
+
+      // 12.6–15 s: no pelniem paceļas dāvana un atveras kaste.
+      schedule(12600, () => { showOnly(giftScene); status.textContent = 'No pelniem parādās dāvanu kaste.'; }, token);
+      schedule(12900, () => giftBox.classList.add('is-risen'), token);
+      schedule(13350, () => { giftBox.classList.add('is-open'); soundGift(); }, token);
+      schedule(13800, () => {
+        giftPrize.classList.add('is-revealed');
+        spawnBurst(viewWidth < 600 ? 105 : 175, viewWidth / 2, viewHeight * .43);
+        status.textContent = 'No kastes paceļas zelta 50 eiro dāvana.';
+      }, token);
+
+      // 15.1–18 s: fināls un zelta dzirksteļu eksplozija.
+      schedule(15100, () => {
+        showOnly(finalScene);
+        effectMode = 'smoke';
+        stage.classList.remove('is-burning');
+        status.textContent = `Daudz laimes 18. dzimšanas dienā, ${FRIEND_NAME_VOCATIVE}!`;
+      }, token);
+      schedule(15800, () => { spawnBurst(viewWidth < 600 ? 220 : 340, viewWidth / 2, viewHeight * .44); soundFinale(); }, token);
+      schedule(16350, () => {
+        spawnBurst(viewWidth < 600 ? 70 : 110, viewWidth * .3, viewHeight * .5);
+        spawnBurst(viewWidth < 600 ? 70 : 110, viewWidth * .7, viewHeight * .5);
+      }, token);
+      schedule(18000, () => { progress.classList.remove('is-active'); stage.classList.remove('is-running'); replayButton.focus({ preventScroll: true }); }, token);
+    }
+
+    startButton.addEventListener('click', runCeremony);
+    replayButton.addEventListener('click', runCeremony);
+  </script>
+</body>
+</html>
